@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lola Fotos</title>
+<meta name="description" content="Encontrá tus fotos con una selfie.">
+<link rel="icon" href="icono.svg">
+<style>
+@font-face{font-family:Jost;src:url(jost.ttf) format("truetype");font-weight:100 900;font-display:swap}
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#0f0e0c;color:#f3efe7;font:400 17px/1.55 Jost,"Avenir Next",Futura,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+header,footer{padding:20px;border-bottom:1px solid #3a362f}
+footer{border:0;border-top:1px solid #3a362f}
+footer a{color:inherit;text-decoration:none;text-transform:uppercase;font-size:.8rem;font-weight:600;letter-spacing:.09em}
+main{flex:1;width:100%;max-width:680px;margin:0 auto;padding:56px 20px}
+.marca{font-weight:800;font-size:1.75rem;letter-spacing:-.05em;line-height:1}
+.marca i{position:relative;display:inline-block;width:.62em;height:.62em;border:.17em solid #ff6a45;border-radius:50%;margin:0 .05em;vertical-align:-.06em}
+.marca i::before{content:"";position:absolute;right:-.17em;bottom:calc(100% + .18em);width:.2em;height:.15em;border-radius:.03em;background:#ff6a45}
+.marca span{font-weight:400;letter-spacing:-.02em}
+h1{font-size:clamp(2.1rem,9.5vw,4rem);font-weight:700;line-height:1;text-transform:uppercase;margin:0 0 20px;text-wrap:balance}
+p{font-size:1.15rem;color:#aaa396;max-width:46ch;margin:0 0 28px}
+.boton{display:block;width:100%;padding:15px 26px;margin:12px 0;border:1px solid #ff6a45;background:#ff6a45;color:#0f0e0c;font:inherit;font-size:.86rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;text-align:center;text-decoration:none;cursor:pointer}
+.boton.suave{background:none;border-color:#aaa396;color:#f3efe7}
+:focus-visible{outline:2px solid #8cc8ff;outline-offset:3px}
+</style>
+</head>
+<body>
+<header><span class="marca" role="img" aria-label="Lola Fotos">l<i></i>la <span>fotos</span></span></header>
+<main aria-live="polite">
+<section id="buscando"><h1>Abriendo tus fotos</h1><p>Un segundo, ya te llevo.</p></section>
+<section id="cerrada" hidden><h1>Ahora la galería está cerrada</h1>
+<p>Abre en los días de entrega de cada evento. Escribime por Instagram y te aviso cuándo podés entrar a buscar tus fotos. Este link no cambia.</p>
+<a class="boton" href="https://instagram.com/lolasatu01" target="_blank" rel="noopener">Escribirle a Lola</a>
+<button class="boton suave" id="otra" type="button">Probar de nuevo</button></section>
+</main>
+<footer><a href="https://lolasatu.github.io/">Portfolio</a></footer>
+<script>
+// link.txt guarda el link del día. Solo se acepta uno de Cloudflare.
+const VALIDO = /^https:\/\/[a-z0-9]+(-[a-z0-9]+)+\.trycloudflare\.com$/;
+const ver = id => ["buscando", "cerrada"].forEach(s => { document.getElementById(s).hidden = s !== id; });
+
+// Si la app responde con su ícono, está prendida.
+const prendida = link => new Promise(resolver => {
+  const img = new Image();
+  const reloj = setTimeout(() => resolver(false), 10000);
+  img.onload = () => { clearTimeout(reloj); resolver(true); };
+  img.onerror = () => { clearTimeout(reloj); resolver(false); };
+  img.src = link + "/static/icono.svg?" + Date.now();
+});
+
+async function abrir() {
+  ver("buscando");
+  try {
+    const r = await fetch("link.txt?" + Date.now(), {cache: "no-store"});
+    const link = r.ok ? (await r.text()).trim() : "";
+    if (VALIDO.test(link) && await prendida(link)) { location.replace(link); return; }
+  } catch (e) { /* sin conexión: se muestra cerrada */ }
+  ver("cerrada");
+}
+document.getElementById("otra").addEventListener("click", abrir);
+abrir();
+</script>
+</body>
+</html>
