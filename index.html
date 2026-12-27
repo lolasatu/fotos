@@ -38,8 +38,8 @@ p{font-size:1.15rem;color:#aaa396;max-width:46ch;margin:0 0 28px}
 </main>
 <footer><a href="https://lolasatu.github.io/">Portfolio</a></footer>
 <script>
-// link.txt guarda el link del día. Solo se acepta uno de Cloudflare.
-const VALIDO = /^https:\/\/[a-z0-9]+(-[a-z0-9]+)+\.trycloudflare\.com$/;
+// link.txt guarda el link del día. Solo se acepta uno de Cloudflare o de Railway.
+const VALIDO = /^https:\/\/[a-z0-9]+(-[a-z0-9]+)+\.(trycloudflare\.com|up\.railway\.app)$/;
 const ver = id => ["buscando", "cerrada"].forEach(s => { document.getElementById(s).hidden = s !== id; });
 
 // Si la app responde con su ícono, está prendida.
